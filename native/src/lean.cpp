@@ -35,21 +35,21 @@ namespace hmd::lean {
                 class LeanInputSink : public RE::BSTEventSink<RE::InputEvent*> {
                 public:
                         RE::BSEventNotifyControl ProcessEvent(
-                                RE::InputEvent* const* a_event, // correct signature: InputEvent* const*
+                                RE::InputEvent* const* a_event, // const Event* (Event = InputEvent*)
                                 RE::BSTEventSource<RE::InputEvent*>*) override
                         {
                                 if (!Settings::g.leanEnabled || !g_enabled) {
                                         return RE::BSEventNotifyControl::kContinue;
                                 }
-                                for (auto e = *a_event; e; e = e->next) { // iterate over chain
-                                        if (e->eventType.get() != RE::INPUT_EVENT_TYPE::kButton) { // eventType, not GetEventType
+                                for (auto e = *a_event; e; e = e->next) {
+                                        if (e->eventType.get() != RE::INPUT_EVENT_TYPE::kButton) {
                                                 continue;
                                         }
-                                        auto* btn = e->AsButtonEvent(); // AsButtonEvent exists
+                                        auto* btn = e->AsButtonEvent(); // AsButtonEvent существует
                                         if (!btn) continue;
                                         const auto code = btn->idCode;
                                         if (code == DIK_Q) {
-                                                g_qHeld = btn->IsPressed(); // IsPressed exists
+                                                g_qHeld = btn->IsPressed(); // IsPressed существует
                                         }
                                         else if (code == DIK_E) {
                                                 g_eHeld = btn->IsPressed();
