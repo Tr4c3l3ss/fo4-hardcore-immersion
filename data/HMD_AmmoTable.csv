@@ -1,0 +1,24 @@
+editorID,displayName,caliber,damage,weight,value,keywords,notes
+HMD_Ammo9x19,9x19mm Parabellum,9x19,16,0.015,2,HMD_KW_Ammo9x19,HMD_PistolSmall;SMG .45 -> 9x19
+HMD_Ammo556x45,5.56x45mm NATO,5.56x45,24,0.012,3,HMD_KW_Ammo556x45,AssaultRifle -> 5.56x45
+HMD_Ammo762x39,7.62x39mm M43,7.62x39,27,0.016,4,HMD_KW_Ammo762x39,HandmadeRifle -> 7.62x39
+,,,
+REBALANCE_VANILLA,,,,,,,
+Ammo38,,,.38=12,0.012,1,,ваниль .38: damage 12
+Ammo45,,,.45=20,0.028,2,,ваниль .45: damage 20
+Ammo10mm,,,10mm=18,0.035,2,,ваниль 10mm: damage 18
+Ammo44,,,.44=26,0.030,3,,ваниль .44: damage 26
+Ammo308,,,7.62x51=32,0.022,4,,ваниль .308: переименовать FULL в "7.62x51mm NATO"
+Ammo50,,,.50=45,0.055,6,,ваниль .50: только тяжёлые ресиверы (.50 MG receiver)
+;,,
+WEAPON_BASE_DAMAGE,,,,,,,
+,"Все WEAP":pistols=4,rifles=5,smg=3,pipe=3,,,,базовый урон оружия = «механика ствола», урон несёт калибр
+;,,
+WEAPON_AMMO_MAP,,,,,,,
+AssaultRifle,,5.56x45,,,,,"editorID ванили: Assault Rifle (проверьте в CK)"
+HandmadeRifle,,7.62x39,,,,,"Handmade Rifle (базовая игра)"
+SubmachineGun,,9x19,,,,,"Submachine Gun: .45 -> 9x19"
+HuntingRifle,,"7.62x51 (ваниль .308)",,,,,остаётся, переименование аммо
+CombatRifle,,.45,,,,,остаётся .45
+CombatShotgun,,shotgun,,,,,остаётся shell
+PipeWeapons,,.38/.45/.50,,,,,остаются (кустарные)
