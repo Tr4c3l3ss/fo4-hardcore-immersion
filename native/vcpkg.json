@@ -4,6 +4,7 @@
   "dependencies": [
     "boost-stl-interfaces",
     "fmt",
+    "robin-hood-hashing",
     "rsm-mmio",
     "spdlog",
     "zydis"
