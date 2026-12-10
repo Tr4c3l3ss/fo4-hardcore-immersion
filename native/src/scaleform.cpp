@@ -1,13 +1,5 @@
 // ============================================================================
 // scaleform.cpp — мост HUD.
-//
-// Направления обмена с HUDMenu.swf (см. docs/hud-swf-guide.md):
-//   SWF -> DLL : fscommand("HMD_Hello")   — SWF сигналит, что патч жив
-//   DLL -> SWF : Invoke("HMD_OnState", inPA, paModel, hp01, fatigue01)
-//
-// Push-модель: Papyrus кладёт состояние в state::, per-frame таск пушит
-// в SWF только когда состояние менялось (hudDirty). Никаких поллингов
-// из ActionScript — меньше работы у Scaleform, ровнее FPS.
 // ============================================================================
 #include "scaleform.h"
 #include "pch.h"
@@ -18,20 +10,18 @@
 
 namespace hmd::hud {
         namespace {
-                // [verify] Регистрация fscommand-функции Scaleform в CommonLibF4:
-                // F4SE::GetScaleformInterface()->Register("HMD_Hello", callback)
-                void OnSwfHello(const RE::GFx::FunctionParameters& a_params) // [verify]
+                void OnSwfHello(const RE::Scaleform::GFx::FunctionHandler::Params& a_params)
                 {
                         LOG("HUD SWF handshake received");
-                        state::hudDirty.store(true); // немедленно ответить актуальным состоянием
+                        state::hudDirty.store(true);
                 }
         }
 
         void RegisterScaleform()
         {
-                auto* si = F4SE::GetScaleformInterface();                // [verify]
+                auto* si = F4SE::GetScaleformInterface();
                 if (si) {
-                        si->Register("HMD_Hello", OnSwfHello);               // [verify]
+                        si->Register("HMD_Hello", OnSwfHello);
                         LOG("scaleform fn registered");
                 }
         }
