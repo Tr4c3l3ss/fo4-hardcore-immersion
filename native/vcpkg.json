@@ -17,6 +17,7 @@
     "spdlog",
     "srell",
     "xbyak",
+    "catch2",
     "zydis"
   ]
 }
