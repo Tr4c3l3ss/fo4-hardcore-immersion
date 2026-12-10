@@ -2,13 +2,18 @@
   "name": "hmd-f4se",
   "version-string": "1.0.0",
   "dependencies": [
+    "args",
+    "boost-iostreams",
+    "boost-iterator",
+    "boost-predef",
     "boost-stl-interfaces",
     "fmt",
+    "frozen",
     "robin-hood-hashing",
     "rsm-mmio",
     "spdlog",
-    "zydis",
     "srell",
-    "args"
+    "xbyak",
+    "zydis"
   ]
 }
