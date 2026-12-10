@@ -1,13 +1,12 @@
-// pch.h — минимум зависимостей.
+// pch.h
 #pragma once
 
-// 1. Сначала определяем NOMINMAX, чтобы <windows.h> не определял min/max.
+// 1. NOMINMAX должен быть определён ДО любого включения <windows.h>.
+//    Это уберёт ошибки C2059/C2589, связанные с min/max.
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 
-// 2. WIN32_LEAN_AND_MEAN уже задан в CMakeLists.txt, дублировать не нужно,
-//    но если оставляете — оберните в #ifndef.
 #include <windows.h>
 
 #include <atomic>
@@ -15,21 +14,21 @@
 #include <string>
 #include <vector>
 
-// 3. Используйте "зонтичный" PCH от CommonLibF4. Он подтянет нужные
-//    базовые заголовки (RE::* и F4SE::*).
+// 2. "Зонтичный" PCH от CommonLibF4. Он подтягивает базовые заголовки.
 #include "F4SE/Impl/PCH.h"
 
-// 4. Основные заголовки, которые точно есть в CommonLibF4.
-#include "RE/Fallout.h"      // если он существует в вашей ревизии, иначе удалите эту строку
+// 3. Основные заголовки, которые точно есть.
+#include "RE/Fallout.h"
 #include "F4SE/F4SE.h"
 
-// 5. Для конкретных классов используйте пути, которые точно есть в библиотеке.
-//    Например, PlayerCharacter и PlayerCamera обычно лежат в RE/.
-#include "RE/PlayerCharacter.h"
-#include "RE/PlayerCamera.h"
-// NiAVObject и NiCamera можно попробовать подключить так:
-// #include "RE/NiAVObject.h"   // без подпапки N/
-// #include "RE/NiCamera.h"     // без подпапки N/
+// 4. Для конкретных классов используйте пути с подпапками.
+//    В вашей версии библиотеки PlayerCharacter лежит в RE/P/.
+#include "RE/P/PlayerCharacter.h"
+#include "RE/P/PlayerCamera.h"
+
+// NiAVObject и NiCamera, скорее всего, лежат в RE/N/.
+#include "RE/N/NiAVObject.h"
+#include "RE/N/NiCamera.h"
 
 // Остальные заголовки (UI, IMenu, ButtonEvent и т.д.) подключайте,
 // только если они действительно нужны и вы уверены в их пути.
