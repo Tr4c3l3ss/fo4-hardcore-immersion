@@ -1,6 +1,3 @@
-// ============================================================================
-//  HMD_F4SE — нативный слой мода Hardcore Immersion Suite (Fallout 4 NG)
-// ============================================================================
 #include "pch.h"
 #include "log.h"
 #include "settings.h"
@@ -29,7 +26,6 @@ namespace {
         }
 }
 
-// --- Точка входа F4SE -------------------------------------------------------
 extern "C" __declspec(dllexport) const F4SE::PluginInfo* F4SEPlugin_Query(
         const F4SE::QueryInterface* a_f4se,
         F4SE::PluginInfo*           a_info)
@@ -42,12 +38,12 @@ extern "C" __declspec(dllexport) const F4SE::PluginInfo* F4SEPlugin_Query(
                 return nullptr;
         }
         const auto rt = a_f4se->RuntimeVersion();
-        LOG("runtime %s", rt.String().c_str());
+        LOG("runtime %s", rt.string().c_str()); // string(), не String()
         if (rt < REL::Version{ 1, 10, 980, 0 }) {
                 LOG("ERROR: требуется Next-Gen (>= 1.10.980)");
                 return nullptr;
         }
-        return a_f4se;
+        return a_info; // возвращаем PluginInfo*, а не QueryInterface*
 }
 
 extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::LoadInterface* a_f4se)
