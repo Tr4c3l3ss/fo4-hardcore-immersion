@@ -1,6 +1,3 @@
-// ============================================================================
-// hal_fo4.cpp — ВСЕ точки контакта с движком собраны здесь.
-// ============================================================================
 #include "hal_fo4.h"
 #include "log.h"
 
@@ -13,7 +10,7 @@ namespace hmd::hal {
                         return false;
                 }
                 auto* pc = RE::PlayerCharacter::GetSingleton();
-                return pc && !pc->IsDead(false); // false = проверять смерть даже для essential
+                return pc && !pc->IsDead(false);
         }
 
         bool InFirstPerson()
@@ -77,9 +74,10 @@ namespace hmd::hal {
                 const float cy = std::cos(pose.yaw), sy = std::sin(pose.yaw);
                 const float cp = std::cos(pose.pitch), sp = std::sin(pose.pitch);
                 RE::NiMatrix3 R;
-                R.entry[0][0] = cy * cp;   R.entry[0][1] = -sy;          R.entry[0][2] = cy * sp;
-                R.entry[1][0] = sy * cp;   R.entry[1][1] =  cy;          R.entry[1][2] = sy * sp;
-                R.entry[2][0] = -sp;       R.entry[2][1] =  0.f;         R.entry[2][2] = cp;
+                // NiMatrix3::entry — массив NiPoint4, используем .x/.y/.z
+                R.entry[0].x = cy * cp;   R.entry[0].y = -sy;          R.entry[0].z = cy * sp;
+                R.entry[1].x = sy * cp;   R.entry[1].y =  cy;          R.entry[1].z = sy * sp;
+                R.entry[2].x = -sp;       R.entry[2].y =  0.f;         R.entry[2].z = cp;
                 w.rotate = R;
                 w.translate = pose.pos;
         }
@@ -90,7 +88,7 @@ namespace hmd::hal {
                 if (!pc) {
                         return 0.f;
                 }
-                return pc->GetWeight(); // или GetInventory() для ручного подсчёта
+                return pc->GetWeight();
         }
 
         bool PushHudState(bool a_inPA, int a_paModel, float a_hp01, float a_fatigue01)
