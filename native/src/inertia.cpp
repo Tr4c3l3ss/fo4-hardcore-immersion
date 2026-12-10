@@ -1,11 +1,5 @@
 // ============================================================================
 // inertia.cpp — инерция оружия от первого лица.
-//
-// Идея (как в FP Gunplay Overhaul / Inertia): при повороте взгляда оружие
-// «отстаёт» — узнаваемая тяжёлая физика. Реализация: считаем угловую скорость
-// поворота камеры, отклоняем ноду оружия пружиной (stiffness/damping),
-// ограничиваем отклонение fInertiaMaxDeg. Работает ТОЛЬКО с локальной
-// трансформацией ноды оружия — анимации и ванильный sway не трогаем.
 // ============================================================================
 #include "inertia.h"
 #include "pch.h"
@@ -17,13 +11,12 @@ namespace hmd::inertia {
         namespace {
                 constexpr float PI = 3.14159265f;
 
-                // Состояние пружины по yaw/pitch
                 float g_springYaw = 0.f, g_springVelYaw = 0.f;
                 float g_springPitch = 0.f, g_springVelPitch = 0.f;
 
                 float g_prevCamYaw = 0.f, g_prevCamPitch = 0.f;
                 bool  g_hasPrev = false;
-                bool  g_applied = false; // применяли ли мы трансформацию на прошлом кадре
+                bool  g_applied = false;
 
                 float WrapAngle(float a)
                 {
@@ -68,7 +61,6 @@ namespace hmd::inertia {
                         return;
                 }
 
-                // Угловая скорость поворота камеры (рад/с)
                 float velYaw = 0.f, velPitch = 0.f;
                 if (g_hasPrev) {
                         velYaw = WrapAngle(pose.yaw - g_prevCamYaw) / dt;
@@ -78,8 +70,6 @@ namespace hmd::inertia {
                 g_prevCamPitch = pose.pitch;
                 g_hasPrev = true;
 
-                // Пружина: цель = отклонение против поворота (камера повернулась —
-                // оружие на мгновение «осталось» на месте).
                 const float maxDev = Settings::g.inertiaMaxDeg * PI / 180.f;
                 const float targetYaw = std::clamp(-velYaw * Settings::g.inertiaGain * 0.05f, -maxDev, maxDev);
                 const float targetPitch = std::clamp(velPitch * Settings::g.inertiaGain * 0.05f, -maxDev, maxDev);
@@ -94,22 +84,16 @@ namespace hmd::inertia {
                 std::tie(g_springPitch, g_springVelPitch) =
                         Spring(g_springPitch, g_springVelPitch, targetPitch, Settings::g.inertiaStiff, Settings::g.inertiaDamp);
 
-                // Применяем к ноде оружия как ДОПОЛНИТЕЛЬНОЕ смещение к локальному
-                // повороту. Чтобы не конфликтовать с анимациями, храним ванильную
-                // локальную трансформацию и поверх добавляем наш доворот.
-                auto node = hal::FindFPWeaponNode(Settings::g.fpWeaponNode.c_str()); // [verify] кэш вынести в state
+                auto node = hal::FindFPWeaponNode(Settings::g.fpWeaponNode.c_str());
                 if (!node) {
                         return;
                 }
-                // [verify] Ниже — прямая правка local rotate ноды. Референсные
-                // FP-инерции делают так же; при первой CI-сборке проверяем состав
-                // NiTransform в CommonLibF4.
                 static RE::NiMatrix3 baseRot{};
                 if (!g_applied) {
-                        baseRot = node->local.rotate; // запомнили ванильный поворот
+                        baseRot = node->local.rotate;
                 }
                 RE::NiMatrix3 R = baseRot;
-                R.entry[0][0] += -g_springYaw; // [verify] упрощённое сложение поворотов
+                R.entry[0][0] += -g_springYaw;
                 R.entry[2][2] += -g_springPitch;
                 node->local.rotate = R;
                 g_applied = true;
