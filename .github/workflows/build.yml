@@ -40,6 +40,9 @@ jobs:
           echo "VCPKG_ROOT is: $env:VCPKG_ROOT"
           where.exe vcpkg
 
+      - name: Clean build directory
+        run: Remove-Item -Recurse -Force build -ErrorAction SilentlyContinue        
+
       - name: Configure CMake
         run: >
           cmake -B build -G "Visual Studio 17 2022" -A x64
