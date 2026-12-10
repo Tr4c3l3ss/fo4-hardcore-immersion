@@ -1,5 +1,6 @@
 #pragma once
 
+// 1. Отключаем макросы Windows
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -23,8 +24,10 @@
 #include <string>
 #include <vector>
 
+// 2. Зонтичный PCH CommonLibF4
 #include "F4SE/Impl/PCH.h"
 
+// 3. Повторно снимаем макросы (PCH мог их восстановить)
 #ifdef min
 #undef min
 #endif
@@ -38,12 +41,12 @@
 #undef PAGE_EXECUTE_READWRITE
 #endif
 
-// 5. Основные заголовки CommonLibF4
+// 4. Основные заголовки
 #include "F4SE/F4SE.h"
 #include "RE/Fallout.h"                     // зонтичный заголовок RE
 
-// 6. Конкретные классы — в правильных подпапках
+// 5. Конкретные классы — в правильных подпапках
 #include "RE/Bethesda/PlayerCharacter.h"
-#include "RE/Bethesda/TESCamera.h"          // здесь объявлен RE::PlayerCamera
+#include "RE/Bethesda/TESCamera.h"          // содержит RE::PlayerCamera
 #include "RE/NetImmerse/NiAVObject.h"
-// NiCamera.h отсутствует в CommonLibF4 — удалите эту строку
+// NiCamera.h в CommonLibF4 отсутствует — не включаем
