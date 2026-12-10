@@ -43,9 +43,7 @@ namespace hmd::inertia {
 
         void Tick()
         {
-                if (!Settings::g.enabled || !Settings::g.inertiaEnabled) {
-                        return;
-                }
+                if (!Settings::g.enabled || !Settings::g.inertiaEnabled) return;
                 if (!hal::InFirstPerson() || !hal::PlayerAliveAndPlaying()) {
                         if (g_applied) { ResetState(); }
                         return;
@@ -54,9 +52,7 @@ namespace hmd::inertia {
                 const float dt = FrameDelta();
 
                 hal::Pose pose;
-                if (!hal::ReadCameraPose(pose)) {
-                        return;
-                }
+                if (!hal::ReadCameraPose(pose)) return;
 
                 float velYaw = 0.f, velPitch = 0.f;
                 if (g_hasPrev) {
@@ -82,17 +78,16 @@ namespace hmd::inertia {
                         Spring(g_springPitch, g_springVelPitch, targetPitch, Settings::g.inertiaStiff, Settings::g.inertiaDamp);
 
                 auto node = hal::FindFPWeaponNode(Settings::g.fpWeaponNode.c_str());
-                if (!node) {
-                        return;
-                }
+                if (!node) return;
+
                 static RE::NiMatrix3 baseRot{};
                 if (!g_applied) {
                         baseRot = node->local.rotate;
                 }
                 RE::NiMatrix3 R = baseRot;
-                // NiMatrix3::entry — массив NiPoint4, используем .x/.y/.z
-                R.entry[0].x += -g_springYaw;
-                R.entry[2].z += -g_springPitch;
+                // NiMatrix3::entry — массив NiPoint4, используем entry[i][j]
+                R.entry[0][0] += -g_springYaw;
+                R.entry[2][2] += -g_springPitch;
                 node->local.rotate = R;
                 g_applied = true;
         }
