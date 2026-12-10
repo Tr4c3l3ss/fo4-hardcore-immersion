@@ -11,7 +11,7 @@ include(FetchContent)
 FetchContent_Declare(
         CommonLibF4
         GIT_REPOSITORY https://github.com/Ryan-rsm-McKenzie/CommonLibF4.git
-        GIT_TAG        ng
+        GIT_TAG        master
         GIT_SHALLOW    TRUE
 )
 FetchContent_MakeAvailable(CommonLibF4)
