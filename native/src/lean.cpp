@@ -1,4 +1,4 @@
-#include "pch.h"        // Обязательно первым
+#include "pch.h"
 #include "lean.h"
 #include "settings.h"
 #include "state.h"
@@ -34,8 +34,9 @@ namespace hmd::lean {
 
                 class LeanInputSink : public RE::BSTEventSink<RE::InputEvent*> {
                 public:
+                        // Сигнатура: const Event* a_event, где Event = InputEvent*
                         RE::BSEventNotifyControl ProcessEvent(
-                                RE::InputEvent* const* a_event,
+                                const RE::InputEvent** a_event,
                                 RE::BSTEventSource<RE::InputEvent*>*) override
                         {
                                 if (!Settings::g.leanEnabled || !g_enabled) {
