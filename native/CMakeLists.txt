@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(FetchContent)
 FetchContent_Declare(
         CommonLibF4
-        GIT_REPOSITORY https://github.com/Fudgyduff/CommonLibF4
+        GIT_REPOSITORY https://github.com/Ryan-rsm-McKenzie/CommonLibF4.git
         GIT_TAG        ng
         GIT_SHALLOW    TRUE
 )
