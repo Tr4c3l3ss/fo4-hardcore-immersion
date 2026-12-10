@@ -35,6 +35,11 @@ jobs:
       - name: Set VCPKG_ROOT
         run: echo "VCPKG_ROOT=${{ github.workspace }}/vcpkg" >> $env:GITHUB_ENV
 
+       - name: Debug VCPKG_ROOT and vcpkg path
+        run: |
+          echo "VCPKG_ROOT is: $env:VCPKG_ROOT"
+          where.exe vcpkg
+
       - name: Configure CMake
         run: >
           cmake -B build -G "Visual Studio 17 2022" -A x64
