@@ -11,7 +11,7 @@ namespace hmd::papyrus {
         namespace {
                 constexpr int kVersion = 1;
 
-                int32_t GetVersion(RE::StaticFunctionTag*) // RE::StaticFunctionTag, не BSScript::
+                int32_t GetVersion(RE::StaticFunctionTag*) // RE::StaticFunctionTag
                 {
                         return kVersion;
                 }
@@ -51,6 +51,7 @@ namespace hmd::papyrus {
                         return;
                 }
                 pi->Register([](RE::BSScript::IVirtualMachine* vm) {
+                        // RegisterFunction принимает std::string_view
                         vm->RegisterFunction("GetVersion"sv, "HMD_F4SE"sv, GetVersion);
                         vm->RegisterFunction("ReloadSettings"sv, "HMD_F4SE"sv, ReloadSettings);
                         vm->RegisterFunction("SetHudState"sv, "HMD_F4SE"sv, SetHudState);
