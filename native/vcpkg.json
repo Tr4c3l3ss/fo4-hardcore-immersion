@@ -3,7 +3,6 @@
   "version-string": "1.0.0",
   "dependencies": [
     "args",
-    "binary-io",
     "boost-iostreams",
     "boost-iterator",
     "boost-predef",
@@ -13,6 +12,7 @@
     "magic-enum",
     "nowide",
     "robin-hood-hashing",
+    "rsm-binary-io",
     "rsm-mmio",
     "spdlog",
     "srell",
