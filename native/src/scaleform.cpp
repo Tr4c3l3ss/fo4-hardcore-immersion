@@ -1,6 +1,3 @@
-// ============================================================================
-// scaleform.cpp — мост HUD.
-// ============================================================================
 #include "scaleform.h"
 #include "pch.h"
 #include "settings.h"
@@ -10,10 +7,12 @@
 
 namespace hmd::hud {
         namespace {
-                void OnSwfHello(const RE::Scaleform::GFx::FunctionHandler::Params& a_params)
+                // ScaleformInterface::Register ожидает сигнатуру bool(RE::GFxMovieView*, RE::GFxValue*)
+                bool OnSwfHello(RE::GFxMovieView* a_view, RE::GFxValue* a_root)
                 {
                         LOG("HUD SWF handshake received");
                         state::hudDirty.store(true);
+                        return true;
                 }
         }
 
@@ -21,7 +20,7 @@ namespace hmd::hud {
         {
                 auto* si = F4SE::GetScaleformInterface();
                 if (si) {
-                        si->Register("HMD_Hello", OnSwfHello);
+                        si->Register(OnSwfHello, "HMD_Hello");
                         LOG("scaleform fn registered");
                 }
         }
