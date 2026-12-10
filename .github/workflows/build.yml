@@ -35,7 +35,7 @@ jobs:
       - name: Set VCPKG_ROOT
         run: echo "VCPKG_ROOT=${{ github.workspace }}/vcpkg" >> $env:GITHUB_ENV
 
-       - name: Debug VCPKG_ROOT and vcpkg path
+      - name: Debug VCPKG_ROOT and vcpkg path
         run: |
           echo "VCPKG_ROOT is: $env:VCPKG_ROOT"
           where.exe vcpkg
@@ -55,10 +55,6 @@ jobs:
           copy build\Release\HMD_F4SE.dll dist\
           copy build\Release\HMD_F4SE.pdb dist\ 2>nul || true
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: HMD_F4SE-dll
-          path: dist/
       - uses: actions/upload-artifact@v4
         with:
           name: HMD_F4SE-dll
