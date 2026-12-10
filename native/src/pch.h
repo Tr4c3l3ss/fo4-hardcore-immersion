@@ -1,17 +1,19 @@
 // pch.h — минимум зависимостей. CommonLibF4 подключается тут (одна точка правки).
 #pragma once
 
-#define WIN32_LEAN_AND_MEAN
+// WIN32_LEAN_AND_MEAN и NOMINMAX уже заданы в CMakeLists.txt через
+// target_compile_definitions — здесь их дублировать не нужно.
 #include <windows.h>
 #include <atomic>
 #include <cmath>
 #include <string>
 #include <vector>
 
-// [verify] Составные заголовки CommonLibF4 (ветка ng). Если в актуальной
-// ревизии пути/состав отличаются — править ТОЛЬКО здесь.
-#include "RE/F/Fallout4.h"   // весь RE::* движок
-#include "F4SE/F4SE.h"       // QueryInterface, TaskInterface, Papyrus...
+// Заголовки CommonLibF4.
+// Если RE/Fallout.h существует в вашей ревизии — он заменит всё, что ниже.
+// Если нет — удалите эту строку, индивидуальные include'ы ниже уже покрывают нужное.
+#include "RE/Fallout.h"
+#include "F4SE/F4SE.h"
 
 #include "RE/N/NiAVObject.h"
 #include "RE/N/NiCamera.h"
