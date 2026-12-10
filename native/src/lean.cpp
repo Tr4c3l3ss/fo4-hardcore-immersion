@@ -35,22 +35,24 @@ namespace hmd::lean {
                 class LeanInputSink : public RE::BSTEventSink<RE::InputEvent*> {
                 public:
                         RE::BSEventNotifyControl ProcessEvent(
-                                RE::InputEvent* const& a_event,
+                                RE::InputEvent* const* a_event, // correct signature: InputEvent* const*
                                 RE::BSTEventSource<RE::InputEvent*>*) override
                         {
                                 if (!Settings::g.leanEnabled || !g_enabled) {
                                         return RE::BSEventNotifyControl::kContinue;
                                 }
-                                for (auto e = a_event; e; e = e->next) {
-                                        if (e->GetEventType() == RE::INPUT_EVENT_TYPE::kButton) {
-                                                auto* btn = static_cast<RE::ButtonEvent*>(e);
-                                                const auto code = btn->idCode;
-                                                if (code == DIK_Q) {
-                                                        g_qHeld = btn->IsPressed();
-                                                }
-                                                else if (code == DIK_E) {
-                                                        g_eHeld = btn->IsPressed();
-                                                }
+                                for (auto e = *a_event; e; e = e->next) { // iterate over chain
+                                        if (e->eventType.get() != RE::INPUT_EVENT_TYPE::kButton) { // eventType, not GetEventType
+                                                continue;
+                                        }
+                                        auto* btn = e->AsButtonEvent(); // AsButtonEvent exists
+                                        if (!btn) continue;
+                                        const auto code = btn->idCode;
+                                        if (code == DIK_Q) {
+                                                g_qHeld = btn->IsPressed(); // IsPressed exists
+                                        }
+                                        else if (code == DIK_E) {
+                                                g_eHeld = btn->IsPressed();
                                         }
                                 }
                                 return RE::BSEventNotifyControl::kContinue;
@@ -62,11 +64,9 @@ namespace hmd::lean {
                 bool LeanAllowed()
                 {
                         auto* pc = RE::PlayerCharacter::GetSingleton();
-                        if (!pc) {
-                                return false;
-                        }
+                        if (!pc) return false;
                         return hal::PlayerAliveAndPlaying() &&
-                               !RE::UI::GetSingleton()->IsMenuOpen("DialogueMenu"sv);
+                               !RE::UI::GetSingleton()->IsMenuOpen("DialogueMenu"sv); // string_view
                 }
         }
 
@@ -74,7 +74,7 @@ namespace hmd::lean {
         {
                 auto* mgr = RE::BSInputDeviceManager::GetSingleton();
                 if (mgr) {
-                        mgr->AddEventSink(&g_sink);
+                        mgr->AddEventSink(&g_sink); // AddEventSink существует
                         LOG("lean input sink installed");
                 }
         }
@@ -82,9 +82,7 @@ namespace hmd::lean {
         void SetEnabled(bool a_enable)
         {
                 g_enabled = a_enable;
-                if (!a_enable) {
-                        g_qHeld = g_eHeld = false;
-                }
+                if (!a_enable) g_qHeld = g_eHeld = false;
         }
 
         void ResetState()
@@ -95,15 +93,12 @@ namespace hmd::lean {
 
         void Tick()
         {
-                if (!Settings::g.enabled || !Settings::g.leanEnabled || !g_enabled) {
-                        return;
-                }
+                if (!Settings::g.enabled || !Settings::g.leanEnabled || !g_enabled) return;
+
                 const float dt = FrameDelta();
 
                 const float target = g_qHeld ? -1.f : (g_eHeld ? 1.f : 0.f);
-                if (target != 0.f && !LeanAllowed()) {
-                        return;
-                }
+                if (target != 0.f && !LeanAllowed()) return;
 
                 g_cur = ExponentialLerp(g_cur, target, Settings::g.leanSpeed, dt);
                 if (std::fabs(g_cur) < 0.004f && target == 0.f) {
@@ -112,9 +107,7 @@ namespace hmd::lean {
                 }
 
                 hal::Pose pose;
-                if (!hal::ReadCameraPose(pose)) {
-                        return;
-                }
+                if (!hal::ReadCameraPose(pose)) return;
 
                 const float ry = std::cos(pose.yaw - PI / 2.f);
                 const float rx = std::sin(pose.yaw - PI / 2.f);
