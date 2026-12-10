@@ -1,6 +1,3 @@
-// ============================================================================
-// inertia.cpp — инерция оружия от первого лица.
-// ============================================================================
 #include "inertia.h"
 #include "pch.h"
 #include "settings.h"
@@ -93,8 +90,9 @@ namespace hmd::inertia {
                         baseRot = node->local.rotate;
                 }
                 RE::NiMatrix3 R = baseRot;
-                R.entry[0][0] += -g_springYaw;
-                R.entry[2][2] += -g_springPitch;
+                // NiMatrix3::entry — массив NiPoint4, используем .x/.y/.z
+                R.entry[0].x += -g_springYaw;
+                R.entry[2].z += -g_springPitch;
                 node->local.rotate = R;
                 g_applied = true;
         }
