@@ -6,7 +6,7 @@ namespace hmd::hal {
         bool PlayerAliveAndPlaying()
         {
                 auto* ui = RE::UI::GetSingleton();
-                if (!ui || ui->IsMenuOpen("MainMenu"sv)) {   // std::string_view
+                if (!ui || ui->IsMenuOpen("MainMenu"sv)) { // std::string_view
                         return false;
                 }
                 auto* pc = RE::PlayerCharacter::GetSingleton();
@@ -16,9 +16,7 @@ namespace hmd::hal {
         bool InFirstPerson()
         {
                 auto* cam = RE::PlayerCamera::GetSingleton();
-                if (!cam || !cam->currentState) {
-                        return false;
-                }
+                if (!cam || !cam->currentState) return false;
                 return cam->currentState->id.get() == RE::CameraState::kFirstPerson;
         }
 
@@ -35,7 +33,7 @@ namespace hmd::hal {
         {
                 if (!a_node) return false;
                 const RE::NiMatrix3& R = a_node->world.rotate;
-                const RE::NiPoint3 dir = R * RE::NiPoint3{ 1.f, 0.f, 0.f }; // NiMatrix3::operator*(NiPoint3) существует
+                const RE::NiPoint3 dir = R * RE::NiPoint3{ 1.f, 0.f, 0.f }; // operator* с NiPoint3 существует
                 yaw   = std::atan2(dir.y, dir.x);
                 pitch = std::asin(std::clamp(dir.z, -1.f, 1.f));
                 return true;
@@ -63,8 +61,7 @@ namespace hmd::hal {
                 const float cy = std::cos(pose.yaw), sy = std::sin(pose.yaw);
                 const float cp = std::cos(pose.pitch), sp = std::sin(pose.pitch);
                 RE::NiMatrix3 R;
-                // NiMatrix3::entry — массив NiPoint4, используем .entry[i][j]
-                // (NiPoint4 не имеет полей .x/.y/.z)
+                // NiMatrix3::entry — массив NiPoint4, используем entry[i][j]
                 R.entry[0][0] = cy * cp;   R.entry[0][1] = -sy;          R.entry[0][2] = cy * sp;
                 R.entry[1][0] = sy * cp;   R.entry[1][1] =  cy;          R.entry[1][2] = sy * sp;
                 R.entry[2][0] = -sp;       R.entry[2][1] =  0.f;         R.entry[2][2] = cp;
@@ -76,7 +73,7 @@ namespace hmd::hal {
         {
                 auto* pc = RE::PlayerCharacter::GetSingleton();
                 if (!pc) return 0.f;
-                return pc->GetTotalCarryWeight(); // GetWeight() отсутствует, используем GetTotalCarryWeight
+                return pc->GetTotalCarryWeight(); // GetTotalCarryWeight существует
         }
 
         bool PushHudState(bool a_inPA, int a_paModel, float a_hp01, float a_fatigue01)
@@ -88,7 +85,7 @@ namespace hmd::hal {
                 auto movie = menu->uiMovie;
                 if (!movie) return false;
 
-                RE::GFxValue args[4]; // RE::GFxValue, не RE::Scaleform::GFx::Value
+                RE::GFxValue args[4];
                 args[0].SetBoolean(a_inPA);
                 args[1].SetNumber(static_cast<double>(a_paModel));
                 args[2].SetNumber(static_cast<double>(a_hp01));
