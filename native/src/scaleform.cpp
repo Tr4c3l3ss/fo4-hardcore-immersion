@@ -20,6 +20,7 @@ namespace hmd::hud {
         {
                 auto* si = F4SE::GetScaleformInterface();
                 if (si) {
+                        // Порядок аргументов: callback, name (согласно SKSE/CommonLibSSE)
                         si->Register(OnSwfHello, "HMD_Hello");
                         LOG("scaleform fn registered");
                 }
@@ -27,9 +28,7 @@ namespace hmd::hud {
 
         void PushToHud()
         {
-                if (!Settings::g.hudPush || !Settings::g.enabled) {
-                        return;
-                }
+                if (!Settings::g.hudPush || !Settings::g.enabled) return;
                 hal::PushHudState(
                         state::hudInPA.load(std::memory_order_relaxed),
                         state::hudPaModel.load(std::memory_order_relaxed),
