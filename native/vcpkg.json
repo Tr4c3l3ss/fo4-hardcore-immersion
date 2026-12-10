@@ -7,6 +7,7 @@
     "robin-hood-hashing",
     "rsm-mmio",
     "spdlog",
-    "zydis"
+    "zydis",
+    "srell"
   ]
 }
