@@ -1,17 +1,5 @@
 // ============================================================================
 // lean.cpp — наклоны Q/E.
-//
-// Дизайн (взят как идея у Uneducated Shooter, реализация своя):
-//   * Q -> смещение камеры влево, E -> вправо; клавиша читается нативно
-//     через input sink — Papyrus в горячем пути не участвует вообще.
-//   * Вход/выход — экспоненциальный lerp (fLeanSpeed), без рывков.
-//   * Дополнительно лёгкий крен и «присед» (bLeanDipZ) — иммерс, а не механика.
-//   * КАПСУЛА НЕ ДВИГАЕТСЯ: Peek-механика чисто визуальная. Это сознательное
-//     решение: двигать капсулу через TranslateTo — ломает физику и хитбоксы,
-//     а нативный оффсет кости требует хука скелета (риски совместимости).
-//
-// Блокировки: наклон запрещён в диалогах, при наезде прицела и в спринте —
-// чтобы не конфликтовать с ванильными анимациями.
 // ============================================================================
 #include "lean.h"
 #include "pch.h"
@@ -28,7 +16,7 @@ namespace hmd::lean {
 
                 bool  g_qHeld = false;
                 bool  g_eHeld = false;
-                float g_cur = 0.f;             // текущее значение наклона (-1..1)
+                float g_cur = 0.f;
                 bool  g_enabled = true;
 
                 float ExponentialLerp(float cur, float target, float rate, float dt)
@@ -47,22 +35,21 @@ namespace hmd::lean {
                         return std::clamp(dt, 1.f / 240.f, 1.f / 15.f);
                 }
 
-                // [verify] Класс-приёмник ввода. В CommonLibF4 приёмник клавиш —
-                // BSTEventSink<RE::InputEvent*> на BSInputDeviceManager.
                 class LeanInputSink : public RE::BSTEventSink<RE::InputEvent*> {
                 public:
                         RE::BSEventNotifyControl ProcessEvent(
-                                const RE::InputEvent* a_event,
-                                RE::BSTEventSource<RE::InputEvent*>*) // [verify] сигнатура
+                                RE::InputEvent* const& a_event,
+                                RE::BSTEventSource<RE::InputEvent*>*) override
                         {
                                 if (!Settings::g.leanEnabled || !g_enabled) {
                                         return RE::BSEventNotifyControl::kContinue;
                                 }
-                                for (auto e = a_event; e; e = e->next) {         // [verify] цепочка событий
-                                        if (const auto btn = e->AsButtonEvent()) {   // [verify] ButtonEvent
-                                                const auto code = btn->idCode;           // [verify] keyCode/idCode
+                                for (auto e = a_event; e; e = e->next) {
+                                        if (e->GetEventType() == RE::INPUT_EVENT_TYPE::kButton) {
+                                                auto* btn = static_cast<RE::ButtonEvent*>(e);
+                                                const auto code = btn->idCode;
                                                 if (code == DIK_Q) {
-                                                        g_qHeld = btn->IsPressed();          // [verify] QPressed()/IsDown
+                                                        g_qHeld = btn->IsPressed();
                                                 }
                                                 else if (code == DIK_E) {
                                                         g_eHeld = btn->IsPressed();
@@ -75,24 +62,22 @@ namespace hmd::lean {
 
                 LeanInputSink g_sink;
 
-                // Наклон разрешён только «на ногах и без диалога» — ваниль не ломаем.
                 bool LeanAllowed()
                 {
-                        auto* pc = RE::PlayerCharacter::GetSingleton();      // [verify]
+                        auto* pc = RE::PlayerCharacter::GetSingleton();
                         if (!pc) {
                                 return false;
                         }
-                        // [verify] состояние актора: диалог/спринт/прицеливание.
-                        // Простая консервативная проверка: не в диалоге и не в спринте.
-                        return hal::PlayerAliveAndPlaying() && !pc->IsInDialogue();
+                        return hal::PlayerAliveAndPlaying() &&
+                               !RE::UI::GetSingleton()->IsMenuOpen("DialogueMenu"sv);
                 }
         }
 
         void InstallInputSink()
         {
-                auto* mgr = RE::BSInputDeviceManager::GetSingleton();    // [verify]
+                auto* mgr = RE::BSInputDeviceManager::GetSingleton();
                 if (mgr) {
-                        mgr->AddEventSink(&g_sink);                          // [verify]
+                        mgr->AddEventSink(&g_sink);
                         LOG("lean input sink installed");
                 }
         }
@@ -118,10 +103,9 @@ namespace hmd::lean {
                 }
                 const float dt = FrameDelta();
 
-                // Цель: -1 (Q), +1 (E), 0 (отпущено).
                 const float target = g_qHeld ? -1.f : (g_eHeld ? 1.f : 0.f);
                 if (target != 0.f && !LeanAllowed()) {
-                        return; // игнорируем зажатие в диалогах, но не сбрасываем lerp
+                        return;
                 }
 
                 g_cur = ExponentialLerp(g_cur, target, Settings::g.leanSpeed, dt);
@@ -135,8 +119,6 @@ namespace hmd::lean {
                         return;
                 }
 
-                // Правый вектор камеры по yaw: (sin(yaw), cos(yaw)? ) — для yaw,
-                // где forward=(cos, sin): right=(cos(yaw-PI/2), sin(yaw-PI/2)).
                 const float ry = std::cos(pose.yaw - PI / 2.f);
                 const float rx = std::sin(pose.yaw - PI / 2.f);
                 const float dist = Settings::g.leanDistance * g_cur;
@@ -145,12 +127,8 @@ namespace hmd::lean {
                 pose.pos.y += ry * dist;
 
                 if (Settings::g.leanDipZ) {
-                        // Присед ~30% от бокового оффсета — тело «заваливается», не только камера.
                         pose.pos.z -= std::fabs(dist) * 0.3f;
                 }
-                // Крен FP-камеры: если стейт roll не поддерживает — просто не применяем
-                // (VisualOnly fallback), оффсета вбок достаточно для peek-механики.
-                // [verify] поле roll FirstPersonState; при наличии — w.rotate *= Rz(roll)
 
                 hal::WriteCameraPose(pose);
         }
