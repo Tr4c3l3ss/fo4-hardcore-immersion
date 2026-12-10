@@ -1,5 +1,5 @@
+#include "pch.h"        // Обязательно первым
 #include "inertia.h"
-#include "pch.h"
 #include "settings.h"
 #include "state.h"
 #include "hal_fo4.h"
@@ -85,9 +85,9 @@ namespace hmd::inertia {
                         baseRot = node->local.rotate;
                 }
                 RE::NiMatrix3 R = baseRot;
-                // NiMatrix3::entry — массив NiPoint4, используем entry[i][j]
-                R.entry[0][0] += -g_springYaw;
-                R.entry[2][2] += -g_springPitch;
+                // NiPoint4 не имеет operator[], используем .pad
+                R.entry[0].pad[0] += -g_springYaw;
+                R.entry[2].pad[2] += -g_springPitch;
                 node->local.rotate = R;
                 g_applied = true;
         }
