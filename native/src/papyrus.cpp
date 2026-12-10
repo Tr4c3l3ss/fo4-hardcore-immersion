@@ -11,17 +11,17 @@ namespace hmd::papyrus {
         namespace {
                 constexpr int kVersion = 1;
 
-                int32_t GetVersion(RE::StaticFunctionTag*) // RE::StaticFunctionTag
+                int32_t GetVersion(RE::BSScript::StaticFunctionTag*) // StaticFunctionTag в BSScript
                 {
                         return kVersion;
                 }
 
-                void ReloadSettings(RE::StaticFunctionTag*)
+                void ReloadSettings(RE::BSScript::StaticFunctionTag*)
                 {
                         Settings::Reload();
                 }
 
-                void SetHudState(RE::StaticFunctionTag*, bool a_inPA, int32_t a_model, float a_hp, float a_fatigue)
+                void SetHudState(RE::BSScript::StaticFunctionTag*, bool a_inPA, int32_t a_model, float a_hp, float a_fatigue)
                 {
                         state::hudInPA.store(a_inPA);
                         state::hudPaModel.store(a_model);
@@ -30,12 +30,12 @@ namespace hmd::papyrus {
                         state::hudDirty.store(true);
                 }
 
-                void SetLeanEnabled(RE::StaticFunctionTag*, bool a_enable)
+                void SetLeanEnabled(RE::BSScript::StaticFunctionTag*, bool a_enable)
                 {
                         lean::SetEnabled(a_enable);
                 }
 
-                void ResetCameraState(RE::StaticFunctionTag*)
+                void ResetCameraState(RE::BSScript::StaticFunctionTag*)
                 {
                         camera::ResetState();
                         lean::ResetState();
