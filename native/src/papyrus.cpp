@@ -1,11 +1,5 @@
 // ============================================================================
 // papyrus.cpp — регистрация нативных функций Papyrus (класс HMD_F4SE).
-// Соответствие скрипту scripts/HMD_F4SE.psc:
-//   int    GetVersion()
-//   void   ReloadSettings()
-//   void   SetHudState(bool inPA, int paModel, float hp01, float fatigue01)
-//   void   SetLeanEnabled(bool enable)
-//   void   ResetCameraState()   — вызывать из OnPlayerLoadGame
 // ============================================================================
 #include "papyrus.h"
 #include "pch.h"
@@ -20,17 +14,17 @@ namespace hmd::papyrus {
         namespace {
                 constexpr int kVersion = 1;
 
-                int32_t GetVersion(RE::StaticFunctionTag*)                 // [verify] StaticFunctionTag
+                int32_t GetVersion(RE::BSScript::StaticFunctionTag*)
                 {
                         return kVersion;
                 }
 
-                void ReloadSettings(RE::StaticFunctionTag*)
+                void ReloadSettings(RE::BSScript::StaticFunctionTag*)
                 {
                         Settings::Reload();
                 }
 
-                void SetHudState(RE::StaticFunctionTag*, bool a_inPA, int32_t a_model, float a_hp, float a_fatigue)
+                void SetHudState(RE::BSScript::StaticFunctionTag*, bool a_inPA, int32_t a_model, float a_hp, float a_fatigue)
                 {
                         state::hudInPA.store(a_inPA);
                         state::hudPaModel.store(a_model);
@@ -39,12 +33,12 @@ namespace hmd::papyrus {
                         state::hudDirty.store(true);
                 }
 
-                void SetLeanEnabled(RE::StaticFunctionTag*, bool a_enable)
+                void SetLeanEnabled(RE::BSScript::StaticFunctionTag*, bool a_enable)
                 {
                         lean::SetEnabled(a_enable);
                 }
 
-                void ResetCameraState(RE::StaticFunctionTag*)
+                void ResetCameraState(RE::BSScript::StaticFunctionTag*)
                 {
                         camera::ResetState();
                         lean::ResetState();
@@ -54,18 +48,17 @@ namespace hmd::papyrus {
 
         void Register()
         {
-                // [verify] Стандартный путь CommonLibF4:
-                auto* pi = F4SE::GetPapyrusInterface();                  // [verify]
+                auto* pi = F4SE::GetPapyrusInterface();
                 if (!pi) {
                         LOG_WARN("papyrus interface unavailable");
                         return;
                 }
-                pi->Register([](RE::BSScript::IVirtualMachine* vm) {     // [verify]
-                        vm->RegisterFunction("GetVersion", "HMD_F4SE", GetVersion);
-                        vm->RegisterFunction("ReloadSettings", "HMD_F4SE", ReloadSettings);
-                        vm->RegisterFunction("SetHudState", "HMD_F4SE", SetHudState);
-                        vm->RegisterFunction("SetLeanEnabled", "HMD_F4SE", SetLeanEnabled);
-                        vm->RegisterFunction("ResetCameraState", "HMD_F4SE", ResetCameraState);
+                pi->Register([](RE::BSScript::IVirtualMachine* vm) {
+                        vm->RegisterFunction("GetVersion"sv, "HMD_F4SE"sv, GetVersion);
+                        vm->RegisterFunction("ReloadSettings"sv, "HMD_F4SE"sv, ReloadSettings);
+                        vm->RegisterFunction("SetHudState"sv, "HMD_F4SE"sv, SetHudState);
+                        vm->RegisterFunction("SetLeanEnabled"sv, "HMD_F4SE"sv, SetLeanEnabled);
+                        vm->RegisterFunction("ResetCameraState"sv, "HMD_F4SE"sv, ResetCameraState);
                         LOG("papyrus natives registered");
                         return true;
                 });
