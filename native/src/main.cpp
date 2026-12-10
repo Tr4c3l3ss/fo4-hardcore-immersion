@@ -34,16 +34,17 @@ extern "C" __declspec(dllexport) const F4SE::PluginInfo* F4SEPlugin_Query(
         a_info->name        = "HMD_F4SE";
         a_info->version     = 1;
 
-        if (a_f4se->IsEditor()) return nullptr;
-
+        if (a_f4se->IsEditor()) {
+                return nullptr;
+        }
         const auto rt = a_f4se->RuntimeVersion();
-        LOG("runtime %s", rt.string().c_str()); // REL::Version::string()
-
+        LOG("runtime %s", rt.string().c_str());
+        // NG-сборка: 1.10.980 и новее.
         if (rt < REL::Version{ 1, 10, 980, 0 }) {
                 LOG("ERROR: требуется Next-Gen (>= 1.10.980)");
                 return nullptr;
         }
-        return a_info; // Возвращаем PluginInfo*, а не QueryInterface*
+        return a_info; // Возвращаем PluginInfo*
 }
 
 extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::LoadInterface* a_f4se)
