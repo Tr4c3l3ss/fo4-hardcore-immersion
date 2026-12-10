@@ -32,6 +32,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-vcpkg-
 
+      - name: Set VCPKG_ROOT
+        run: echo "VCPKG_ROOT=${{ github.workspace }}/vcpkg" >> $env:GITHUB_ENV
+
       - name: Configure CMake
         run: >
           cmake -B build -G "Visual Studio 17 2022" -A x64
