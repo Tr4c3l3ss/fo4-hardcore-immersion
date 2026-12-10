@@ -22,6 +22,7 @@
 #include <atomic>
 #include <cmath>
 #include <string>
+#include <string_view>
 #include <vector>
 
 // 2. Зонтичный PCH CommonLibF4
@@ -43,10 +44,20 @@
 
 // 4. Основные заголовки
 #include "F4SE/F4SE.h"
-#include "RE/Fallout.h"                     // зонтичный заголовок RE
+#include "RE/Fallout.h"
 
-// 5. Конкретные классы — в правильных подпапках
+// 5. Явно включаем необходимые заголовки
 #include "RE/Bethesda/PlayerCharacter.h"
-#include "RE/Bethesda/TESCamera.h"          // содержит RE::PlayerCamera
+#include "RE/Bethesda/TESCamera.h"
+#include "RE/Bethesda/UI.h"
+#include "RE/Bethesda/InputEvent.h"
+#include "RE/Bethesda/BSInputDeviceManager.h"
+#include "RE/Bethesda/BSScript.h"
 #include "RE/NetImmerse/NiAVObject.h"
-// NiCamera.h в CommonLibF4 отсутствует — не включаем
+#include "RE/NetImmerse/NiMatrix3.h"
+#include "RE/NetImmerse/NiPoint3.h"
+#include "RE/NetImmerse/NiPoint4.h"
+#include "RE/Scaleform/GFx/GFx_Player.h"
+
+// 6. Литералы для string_view
+using namespace std::literals;
