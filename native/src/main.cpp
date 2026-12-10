@@ -1,18 +1,5 @@
 // ============================================================================
 //  HMD_F4SE — нативный слой мода Hardcore Immersion Suite (Fallout 4 NG)
-//
-//  Состав:
-//    [Camera]  BodyCAM-связка: оружие ведёт, камера догоняет (порог + lerp)
-//              + смещение камеры к уровню глаз (fHeadOffsetZ)
-//    [Lean]    визуальные наклоны Q/E (камера, БЕЗ движения капсулы)
-//    [Inertia] пружинная инерция FP-оружия (lag за движением)
-//    [Hud]     мост Papyrus -> HUDMenu.swf через Invoke("HMD_OnState", ...)
-//
-//  Требования: Fallout4 NG (1.10.980+), F4SE 0.7.x, CommonLibF4 (ветка ng).
-//
-//  ВАЖНО: весь контакт с движком изолирован в hal_fo4.cpp — только там
-//  стоят точки [verify], которые первая CI-сборка сверит с актуальными
-//  заголовками CommonLibF4. Математика и конечные автоматы здесь — финальные.
 // ============================================================================
 #include "pch.h"
 #include "log.h"
@@ -28,8 +15,6 @@
 using namespace hmd;
 
 namespace {
-        // Самоперерегистрирующаяся задача на каждый кадр (render thread).
-        // Один таск на все нативные модули — ноль вызовов Papyrus в горячем пути.
         void PerFrameTick()
         {
                 if (state::playerActive.load(std::memory_order_relaxed)) {
@@ -40,7 +25,7 @@ namespace {
                 if (state::hudDirty.exchange(false)) {
                         hud::PushToHud();
                 }
-                F4SE::GetTaskInterface()->AddTask(PerFrameTick);  // [verify] интерфейс задач
+                F4SE::GetTaskInterface()->AddTask(PerFrameTick);
         }
 }
 
@@ -56,10 +41,9 @@ extern "C" __declspec(dllexport) const F4SE::PluginInfo* F4SEPlugin_Query(
         if (a_f4se->IsEditor()) {
                 return nullptr;
         }
-        const auto rt = a_f4se->GetRuntimeVersion();
-        LOG("runtime %s", rt.String().c_str());                 // [verify] Version::String()
-        // NG-сборка: 1.10.980 и новее. На old-gen честно отказываемся.
-        if (rt < REL::Version{ 1, 10, 980, 0 }) {               // [verify] REL::Version
+        const auto rt = a_f4se->RuntimeVersion();
+        LOG("runtime %s", rt.String().c_str());
+        if (rt < REL::Version{ 1, 10, 980, 0 }) {
                 LOG("ERROR: требуется Next-Gen (>= 1.10.980)");
                 return nullptr;
         }
@@ -70,12 +54,12 @@ extern "C" __declspec(dllexport) bool F4SEPlugin_Load(const F4SE::LoadInterface*
 {
         LOG("HMD_F4SE load");
 
-        Settings::Load();          // Data/F4SE/HMD_F4SE.ini
-        hud::RegisterScaleform();  // fscommand-функции для SWF
-        papyrus::Register();       // нативные функции для HMD_F4SE.psc
-        lean::InstallInputSink();  // Q/E
+        Settings::Load();
+        hud::RegisterScaleform();
+        papyrus::Register();
+        lean::InstallInputSink();
 
-        F4SE::GetTaskInterface()->AddTask(PerFrameTick);       // [verify]
+        F4SE::GetTaskInterface()->AddTask(PerFrameTick);
         LOG("HMD_F4SE loaded OK");
         return true;
 }
