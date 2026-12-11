@@ -12,6 +12,13 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 
+// WinAPI — явно: log.h (OutputDebugStringA), settings.cpp
+// (GetPrivateProfile*A) и lean.cpp (GetAsyncKeyState) рассчитаны на него;
+// на транзитивный include из зонтичных заголовков полагаться нельзя.
+#pragma warning(push)
+#include <Windows.h>
+#pragma warning(pop)
+
 #pragma warning(push)
 #include "F4SE/F4SE.h"
 #include "RE/Fallout.h"
@@ -21,6 +28,7 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstdint>
 #include <string>
 #include <string_view>
