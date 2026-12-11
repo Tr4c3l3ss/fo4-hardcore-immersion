@@ -5,6 +5,9 @@
 //   NiMatrix3::entry[i] — NiPoint4, доступ через .pt[j]
 //   (NiPoint4 НЕ имеет operator[] — см. RE/NetImmerse/NiPoint4.h),
 //   NiMatrix3::operator*(NiPoint3), NiAVObject::GetObjectByName(BSFixedString).
+// HUD: у Movie в этой ветке нет Invoke — AS-функция вызывается через объект
+// _root (Movie::GetVariable + Value::Invoke), как в IMenu::OnButtonEvent.
+// GFx::Value заполняется конструкторами/operator= (SetNumber/SetBoolean нет).
 #include "pch.h"
 #include "hal_fo4.h"
 #include "log.h"
@@ -42,7 +45,7 @@ namespace hmd::hal {
         {
                 if (!a_node) return false;
                 const RE::NiMatrix3& R = a_node->world.rotate;
-                // NiMatrix3::operator*(const NiPoint3&) — проверен
+                // NiMatrix3::operator*(const NiPoint3&) — проверен по заголовку
                 const RE::NiPoint3 dir = R * RE::NiPoint3{ 1.f, 0.f, 0.f };
                 yaw   = std::atan2(dir.y, dir.x);
                 pitch = std::asin(std::clamp(dir.z, -1.f, 1.f));
@@ -88,10 +91,32 @@ namespace hmd::hal {
                 return 0.f;
         }
 
-        bool PushHudState(bool, int, float, float)
+        bool PushHudState(bool a_inPA, int a_paModel, float a_hp01, float a_fatigue01)
         {
-                // Реальный пуш делает scaleform.cpp (PushToHud):
-                // UI::GetMenu("HUDMenu")->uiMovie->Invoke("HMD_OnState", ...) — интерфейсный мост.
-                return false;
+                // Вызов в SWF: HMD_OnState(inPA, paModel, hp01, fatigue01).
+                // Scaleform::Invoke допустим только в UI-потоке — main.cpp пушит
+                // через AddUITask (см. PerFrameTick).
+                auto* ui = RE::UI::GetSingleton();
+                if (!ui || !ui->GetMenuOpen("HUDMenu"sv)) {
+                        return false;
+                }
+                const auto menu = ui->GetMenu("HUDMenu"sv);   // Scaleform::Ptr<IMenu>
+                if (!menu || !menu->uiMovie) {
+                        return false;
+                }
+                // Глобальные AS-функции вызываются через корневой объект фильма —
+                // тот же путь, что и menuObj.Invoke(...) в IMenu::OnButtonEvent.
+                RE::Scaleform::GFx::Value root;
+                if (!menu->uiMovie->GetVariable(&root, "_root")) {
+                        return false;
+                }
+                // GFx::Value: неявные конструкторы для bool/int32/double (SetNumber отсутствует).
+                const RE::Scaleform::GFx::Value args[4] = {
+                        a_inPA,
+                        static_cast<std::int32_t>(a_paModel),
+                        static_cast<double>(a_hp01),
+                        static_cast<double>(a_fatigue01),
+                };
+                return root.Invoke("HMD_OnState", nullptr, args, 4);
         }
 }
