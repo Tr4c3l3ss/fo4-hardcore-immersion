@@ -3,6 +3,9 @@
 #include "settings.h"
 #include "state.h"
 #include "hal_fo4.h"
+// <tuple>/<utility> — для std::tie/std::make_pair (Spring-пружина ниже)
+#include <tuple>
+#include <utility>
 
 namespace hmd::inertia {
         namespace {
@@ -85,9 +88,11 @@ namespace hmd::inertia {
                         baseRot = node->local.rotate;
                 }
                 RE::NiMatrix3 R = baseRot;
-                // NiPoint4 имеет operator[] (см. RE/N/NiPoint4.h)
-                R.entry[0][0] += -g_springYaw;
-                R.entry[2][2] += -g_springPitch;
+                // entry[i] — NiPoint4: доступ только через .pt[j] — operator[] у
+                // NiPoint4 НЕТ (см. RE/NetImmerse/NiPoint4.h). Диагональ матрицы
+                // смещаем — лёгкий «отскок» ствола за поворотом камеры.
+                R.entry[0].pt[0] += -g_springYaw;
+                R.entry[2].pt[2] += -g_springPitch;
                 node->local.rotate = R;
                 g_applied = true;
         }
