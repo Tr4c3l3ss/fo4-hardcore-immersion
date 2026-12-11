@@ -4,17 +4,20 @@ project(HMD_F4SE LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Зависимости (fmt, spdlog, zydis и т.д.) предоставляются через vcpkg.
-# Это гарантируется toolchain-файлом vcpkg, который передаётся в workflow.
-
-# Сам CommonLibF4 скачивается через FetchContent, так как он не является
-# пакетом vcpkg. При этом его зависимости уже доступны благодаря vcpkg.
+# CommonLibF4 (ветка community) — реальная библиотека лежит в субдиректории
+# CommonLibF4/ корня репозитория; корень же — umbrella-проект (F4SEStub,
+# AddressLibGen, Tests и т.п.), который через FetchContent собирать нельзя.
+# SOURCE_SUBDIR указывает CMake конфигурировать именно субдиректорию
+# библиотеки: там создаются цели CommonLibF4 и CommonLibF4::CommonLibF4.
+#
+# Зависимости библиотеки (boost-stl-interfaces, fmt, rsm-mmio, spdlog)
+# предоставляет vcpkg через native/vcpkg.json (manifest mode).
 include(FetchContent)
 FetchContent_Declare(
         CommonLibF4
         GIT_REPOSITORY https://github.com/Ryan-rsm-McKenzie/CommonLibF4.git
-        GIT_TAG        master
-        GIT_SHALLOW    TRUE
+        GIT_TAG        community
+        SOURCE_SUBDIR  CommonLibF4
 )
 FetchContent_MakeAvailable(CommonLibF4)
 
