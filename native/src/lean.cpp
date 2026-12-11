@@ -1,3 +1,20 @@
+// lean.cpp — визуальные наклоны Q/E (камера, БЕЗ движения капсулы).
+//
+// Ввод: в CommonLibF4 (community) у BSInputDeviceManager НЕТ AddEventSink
+// (проверено поиском по всем заголовкам репозитория), а у ButtonEvent нет
+// IsPressed()/AsButtonEvent(). Поэтому клавиши опрашиваются напрямую через
+// GetAsyncKeyState — стандартный паттерн F4SE-плагинов для polled-хоткеев.
+// Опрос идёт из пер-кадрового таска на игровом потоке (Tick ниже), 2 вызова
+// на кадр — дешевле любой диспетчеризации.
+//
+// Защита от ложных срабатываний:
+//   * GetActiveWindow() != nullptr — окно игры в фокусе (не alt-tab);
+//   * LeanAllowed() блокирует наклон при открытых диалоге/консоли/меню.
+//
+// Физика наклона не тронута: смещение позы камеры вбок вдоль right-вектора,
+// опциональный присед; капсула игрока не двигается — ноль проблем с физикой,
+// хитбоксами и Survival-механиками. Направление (Q влево / E вправо) сверить
+// в игре; при инверсии поменять местами знаки target (см. docs/testing-plan.md).
 #include "pch.h"
 #include "lean.h"
 #include "settings.h"
@@ -8,11 +25,10 @@
 namespace hmd::lean {
         namespace {
                 constexpr float PI = 3.14159265f;
-                constexpr int DIK_Q = 0x10;
-                constexpr int DIK_E = 0x12;
+                // Win32 virtual-key коды Q/E (не DIK-сканкоды)
+                constexpr int VK_Q = 0x51;
+                constexpr int VK_E = 0x45;
 
-                bool  g_qHeld = false;
-                bool  g_eHeld = false;
                 float g_cur = 0.f;
                 bool  g_enabled = true;
 
@@ -32,62 +48,44 @@ namespace hmd::lean {
                         return std::clamp(dt, 1.f / 240.f, 1.f / 15.f);
                 }
 
-                class LeanInputSink : public RE::BSTEventSink<RE::InputEvent*> {
-                public:
-                        // Сигнатура: const Event* a_event, где Event = InputEvent*
-                        RE::BSEventNotifyControl ProcessEvent(
-                                const RE::InputEvent** a_event,
-                                RE::BSTEventSource<RE::InputEvent*>*) override
-                        {
-                                if (!Settings::g.leanEnabled || !g_enabled) {
-                                        return RE::BSEventNotifyControl::kContinue;
-                                }
-                                for (auto e = *a_event; e; e = e->next) {
-                                        if (e->eventType.get() != RE::INPUT_EVENT_TYPE::kButton) {
-                                                continue;
-                                        }
-                                        auto* btn = e->AsButtonEvent();
-                                        if (!btn) continue;
-                                        if (btn->idCode == DIK_Q) {
-                                                g_qHeld = btn->IsPressed();
-                                        }
-                                        else if (btn->idCode == DIK_E) {
-                                                g_eHeld = btn->IsPressed();
-                                        }
-                                }
-                                return RE::BSEventNotifyControl::kContinue;
+                // Зажата ли клавиша: высокий бит GetAsyncKeyState = физически зажата.
+                // GetActiveWindow() — окно, принадлежащее очереди сообщений нашего
+                // (игрового) потока; nullptr, если окно игры не активно — тогда
+                // наклон не триггерим, чтобы не дёргать камеру из другого приложения.
+                bool KeyHeld(int a_vk)
+                {
+                        if (!GetActiveWindow()) {
+                                return false;
                         }
-                };
-
-                LeanInputSink g_sink;
+                        return (GetAsyncKeyState(a_vk) & 0x8000) != 0;
+                }
 
                 bool LeanAllowed()
                 {
-                        auto* pc = RE::PlayerCharacter::GetSingleton();
-                        if (!pc) return false;
-                        return hal::PlayerAliveAndPlaying() &&
-                               RE::UI::GetSingleton()->GetMenu("DialogueMenu"sv) == nullptr;
+                        auto* ui = RE::UI::GetSingleton();
+                        if (!ui || ui->GetMenuOpen("DialogueMenu"sv) || ui->GetMenuOpen("Console"sv)) {
+                                return false;
+                        }
+                        return hal::PlayerAliveAndPlaying();
                 }
         }
 
         void InstallInputSink()
         {
-                auto* mgr = RE::BSInputDeviceManager::GetSingleton();
-                if (mgr) {
-                        mgr->AddEventSink(&g_sink);
-                        LOG("lean input sink installed");
-                }
+                // Имя сохранено для совместимости вызова из main.cpp. Sink-регистрации
+                // в CommonLibF4 (community) не существует — работает пер-кадровый
+                // опрос KeyHeld() внутри Tick().
+                LOG("lean input: GetAsyncKeyState poll (no sink API in CommonLibF4 community)");
         }
 
         void SetEnabled(bool a_enable)
         {
                 g_enabled = a_enable;
-                if (!a_enable) g_qHeld = g_eHeld = false;
+                if (!a_enable) g_cur = 0.f;
         }
 
         void ResetState()
         {
-                g_qHeld = g_eHeld = false;
                 g_cur = 0.f;
         }
 
@@ -97,7 +95,7 @@ namespace hmd::lean {
 
                 const float dt = FrameDelta();
 
-                const float target = g_qHeld ? -1.f : (g_eHeld ? 1.f : 0.f);
+                const float target = KeyHeld(VK_Q) ? -1.f : (KeyHeld(VK_E) ? 1.f : 0.f);
                 if (target != 0.f && !LeanAllowed()) return;
 
                 g_cur = ExponentialLerp(g_cur, target, Settings::g.leanSpeed, dt);
@@ -109,6 +107,7 @@ namespace hmd::lean {
                 hal::Pose pose;
                 if (!hal::ReadCameraPose(pose)) return;
 
+                // right-вектор камеры в плоскости XY из yaw
                 const float ry = std::cos(pose.yaw - PI / 2.f);
                 const float rx = std::sin(pose.yaw - PI / 2.f);
                 const float dist = Settings::g.leanDistance * g_cur;
